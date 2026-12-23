@@ -1,0 +1,9 @@
+Playa Palabra - credits
+
+Voice: Piper text-to-speech, es_ES "sharvard" (medium), female speaker.
+  Trained on the Sharvard Corpus by V. Aubanel, M. L. Garcia Lecumberri and M. Cooke,
+  https://datashare.ed.ac.uk/handle/10283/574, licensed CC BY 3.0
+  (http://creativecommons.org/licenses/by/3.0/). The audio files were synthesised with
+  this voice, then trimmed and levelled.
+Font: Baloo 2 by Ek Type, SIL Open Font License 1.1.
+Pictures: original, drawn for this game.
