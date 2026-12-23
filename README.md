@@ -6,6 +6,11 @@ A Spanish (Spain) word game for two children. React + Vite, works offline, no ac
     npm run build && npm run preview    # then open the "Network" address on the iPad
     npm test                            # word tracking, rounds, and audio-file checks
 
+## Online
+
+Every push to `main` is tested, built and published by `.github/workflows/publish.yml` to
+https://irynahowarth.github.io/playa-palabra/. Progress is stored on each device, never uploaded.
+
 ## Levels
 
 Explorer: pictures and sound. Reader: the words are shown too, with a few more choices.
