@@ -35,10 +35,35 @@ export function applyMute() {
   if (getState().muted) window.speechSynthesis?.cancel()
 }
 
+// The offline copy holds all the audio in one file (see vite.config.js).
+let pack
+function openPack() {
+  pack ??= fetch(`${import.meta.env.BASE_URL}audio.pack`)
+    .then((r) => { if (!r.ok) throw new Error('no audio pack'); return r.arrayBuffer() })
+    .then((buf) => {
+      const size = new DataView(buf).getUint32(0, true)
+      return { buf, start: 4 + size, index: JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, size))) }
+    })
+  pack.catch(() => { pack = null })
+  return pack
+}
+async function fromPack(id) {
+  const { buf, start, index } = await openPack()
+  if (!index[id]) throw new Error(`no audio: ${id}`)
+  const [at, length] = index[id]
+  return buf.slice(start + at, start + at + length)
+}
+async function single(id) {
+  const r = await fetch(`${import.meta.env.BASE_URL}audio/${id}.mp3`)
+  if (!r.ok) throw new Error(`no audio: ${id}`)
+  return r.arrayBuffer()
+}
+// Until the offline copy is saved, phrases are fetched one at a time.
+const bytes = (id) => (navigator.serviceWorker?.controller ? fromPack(id).catch(() => single(id)) : single(id).catch(() => fromPack(id)))
+
 function load(id) {
   if (!buffers.has(id)) {
-    const p = fetch(`${import.meta.env.BASE_URL}audio/${id}.mp3`)
-      .then((r) => { if (!r.ok) throw new Error(`no audio: ${id}`); return r.arrayBuffer() })
+    const p = bytes(id)
       .then((b) => new Promise((ok, no) => audio().decodeAudioData(b, ok, no)?.catch?.(() => {})))
     p.catch(() => buffers.delete(id))
     buffers.set(id, p)
